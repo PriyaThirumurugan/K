@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📦🏫 Quaid-E-Millath Lost & Found System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: linear-gradient(135deg,#e0e7ff 0%,#f7fafc 100%);
+      color: #222;
+    }
+    header {
+      text-align: center;
+      padding: 32px 16px 16px 16px;
+      background: linear-gradient(90deg,#2d89ef 60%,#10b981 100%);
+      color: white;
+      border-bottom-left-radius: 40px;
+      border-bottom-right-radius: 40px;
+      box-shadow: 0 4px 16px rgba(44,62,80,0.12);
+    }
+    .big-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 2.1em;
+      margin: 0;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 8px #0002;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .big-title span {
+      font-size: 1.05em;
+      font-family: 'Inter', Arial, sans-serif;
+      font-weight: 700;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+    header p { margin: 8px 0 0; font-size: 18px; font-weight: 500; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,.07);
+      border-radius: 16px;
+      margin: 16px auto 0 auto;
+      max-width: 700px;
+    }
+    .controls input, .controls select, .controls button {
+      padding: 10px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+    }
+    .btn { cursor: pointer; border: none; transition: 0.2s; }
+    .btn.primary { background: linear-gradient(90deg,#2d89ef,#10b981); color: white; font-weight: 700; }
+    .btn.login { background: #ff9800; color: white; font-weight: 700; }
+    .btn.founded, .btn.notfound {
+      background: #e0e7ff;
+      color: #2d89ef;
+      font-weight: 700;
+      border: 2px solid #2d89ef;
+      margin: 8px 4px 0 4px;
+    }
+    .btn.handover { background: #6366f1; color: white; font-weight: 700; }
+    .btn.searching { background: #FFD600; color: #222; font-weight: 700; }
+    .btn:active { transform: scale(0.97); }
+    .btn.match { border: 2px solid #FFD600; box-shadow: 0 0 8px #FFD60088; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+      gap: 20px;
+      padding: 24px;
+      max-width: 1200px;
+      margin: auto;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.08);
+      position: relative;
+      transition: box-shadow 0.2s;
+      margin-bottom: 8px;
+    }
+    .card.match { border: 3px solid #FFD600; box-shadow: 0 2px 10px #ffd60044; }
+    .card img { width: 100%; border-radius: 10px; margin-bottom: 8px; }
+    .report-info { font-size: 15px; margin-top: 8px; }
+    .id-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      background: #e0e7ff;
+      font-size: 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      color: #2d89ef;
+      box-shadow: 0 1px 4px #0001;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      margin-right: 4px;
+      background: linear-gradient(90deg,#ff6b6b,#ff8a8a);
+      color: white;
+    }
+    .status-badge.found { background: linear-gradient(90deg,#10b981,#34d399); }
+    .status-badge.claimed { background: linear-gradient(90deg,#6366f1,#60a5fa); }
+    .status-badge.searching { background: linear-gradient(90deg,#FFD600,#FFF176); color: #222; }
+    .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      justify-content: center; align-items: center;
+      z-index: 1000;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      width: 95%; max-width: 350px;
+      box-shadow: 0 4px 24px #0002;
+      font-family: 'Inter', Arial, sans-serif;
+    }
+    .modal-content h2 { margin-top: 0; font-family: 'Pacifico', cursive; }
+    .modal-content input, .modal-content select { width: 100%; margin: 8px 0; padding: 10px; }
+    .modal-content button { width: 100%; margin-top: 10px; padding: 12px; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      background: #222; color: #fff;
+      padding: 12px 20px; border-radius: 8px;
+      opacity: 0; transition: opacity .3s;
+      font-size: 16px;
+      font-family: 'Inter', Arial, sans-serif;
+      box-shadow: 0 2px 8px #0003;
+      z-index: 2000;
+    }
+    .toast.show { opacity: 1; }
+    .footer-btns {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 24px 0 16px 0;
+    }
+    @media (max-width:600px){
+      .big-title { font-size: 1.5em; }
+      .controls { flex-direction: column; }
+      .grid { grid-template-columns: 1fr; padding: 8px; }
+      .modal-content { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="big-title">
+      <span>📦🏫 Quaid-E-Millath Lost & Found System</span>
+    </div>
+    <p>Helping classmates stay connected ❤️</p>
+  </header>
+
+  <div class="controls">
+    <input id="search" placeholder="🔍 Search item, desc, location, reporter">
+    <select id="typeFilter">
+      <option value="all">All</option>
+      <option value="lost">Lost ❌</option>
+      <option value="found">Found ✅</option>
+      <option value="claimed">Handed Over 🏅</option>
+      <option value="searching">Searching 🔍</option>
+    </select>
+    <select id="sortFilter">
+      <option value="newest">Newest</option>
+      <option value="oldest">Oldest</option>
+    </select>
+    <button class="btn primary" onclick="openReportModal()">➕ Report</button>
+    <button class="btn login" onclick="openAuthModal()">🔐 Login</button>
+  </div>
+
+  <div class="grid" id="reportGrid"></div>
+
+  <div class="footer-btns">
+    <button class="btn founded" onclick="showToast('🎉 Item has been founded!')">🎉 Founded</button>
+    <button class="btn notfound" onclick="showToast('😢 Item not found yet!')">😢 Not Found</button>
+  </div>
+
+  <!-- Report Modal -->
+  <div class="modal" id="reportModal">
+    <div class="modal-content">
+      <h2>➕ New Report</h2>
+      <select id="reportType">
+        <option value="lost">Lost ❌</option>
+        <option value="found">Found ✅</option>
+      </select>
+      <input id="itemName" placeholder="Item name">
+      <input id="location" placeholder="Location">
+      <input id="desc" placeholder="Description">
+      <input id="phone" placeholder="Phone number">
+      <input id="imageInput" type="file" accept="image/*">
+      <button class="btn primary" onclick="submitReport()">📤 Submit</button>
+      <button class="btn" onclick="closeReportModal()">❌ Cancel</button>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal" id="authModal">
+    <div class="modal-content">
+      <h2>🔐 Login / Register</h2>
+      <input id="authName" placeholder="Name">
+      <input id="authPhone" placeholder="Phone Number">
+      <input id="authPass" type="password" placeholder="Password">
+      <button class="btn primary" onclick="registerUser()">🆕 Register</button>
+      <button class="btn login" onclick="loginUser()">🔑 Login</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  let currentUser = null;
+  const USERS_KEY = "lf_users";
+  const REPORTS_KEY = "lf_reports";
+
+  // --- Demo data for first load only ---
+  if (!localStorage.getItem(REPORTS_KEY)) {
+    localStorage.setItem(REPORTS_KEY, JSON.stringify([
+      { id: "LF-1", type: "lost", item: "Water Bottle", loc: "Library", desc: "Blue bottle", reporter: "Priya", phone: "9000000001", rphone: "9000000001", status: "lost" },
+      { id: "LF-2", type: "found", item: "Calculator", loc: "Lab 1", desc: "Casio", reporter: "Arun", phone: "9000000002", rphone: "9000000002", status: "found" }
+    ]));
+  }
+
+  function showToast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(()=>t.classList.remove("show"),2500);
+  }
+
+  function openAuthModal(){ document.getElementById("authModal").classList.add("show"); }
+  function closeAuthModal(){ document.getElementById("authModal").classList.remove("show"); }
+
+  function registerUser(){
+    const name = document.getElementById("authName").value.trim();
+    const phone = document.getElementById("authPhone").value.trim();
+    const pass = document.getElementById("authPass").value.trim();
+    if(!name||!phone||!pass) return alert("Fill all fields");
+    let users = JSON.parse(localStorage.getItem(USERS_KEY)||"[]");
+    if(users.find(u=>u.name===name)) return alert("Name already exists!");
+    users.push({name,phone,pass});
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    alert("✅ Registered. Now login.");
+  }
+
+  function loginUser(){
+    const name = document.getElementById("authName").value.trim();
+    const pass = document.getElementById("authPass").value.trim();
+    let users = JSON.parse(localStorage.getItem(USERS_KEY)||"[]");
+    const user = users.find(u=>u.name===name && u.pass===pass);
+    if(!user) return alert("❌ Invalid login");
+    currentUser = user;
+    closeAuthModal();
+    showToast("Welcome, "+name+" 👋");
+  }
+
+  function openReportModal(){
+    if(!currentUser) return showToast("🔐 Please login first!");
+    document.getElementById("reportModal").classList.add("show");
+  }
+  function closeReportModal(){ document.getElementById("reportModal").classList.remove("show"); }
+
+  function submitReport(){
+    const type = document.getElementById("reportType").value;
+    const item = document.getElementById("itemName").value;
+    const loc = document.getElementById("location").value;
+    const desc = document.getElementById("desc").value;
+    const phone = document.getElementById("phone").value;
+    const imgFile = document.getElementById("imageInput").files[0];
+    if(!item||!loc||!desc||!phone) return alert("Fill all fields");
+    const id = "LF-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+crypto.randomUUID().slice(0,8);
+
+    if(imgFile){
+      const reader = new FileReader();
+      reader.onload = function(){
+        saveReport(type,item,loc,desc,phone,id,reader.result);
+      }
+      reader.readAsDataURL(imgFile);
+    } else {
+      saveReport(type,item,loc,desc,phone,id,null);
+    }
+  }
+
+  function saveReport(type,item,loc,desc,phone,id,img){
+    let reports = JSON.parse(localStorage.getItem(REPORTS_KEY)||"[]");
+    reports.push({
+      type,item,loc,desc,phone,id,img,
+      reporter: currentUser.name,
+      rphone: currentUser.phone,
+      status: type // lost/found/claimed/searching
+    });
+    localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
+    closeReportModal();
+    renderReports();
+    alert("✅ Report submitted!\n🆔 "+id+"\nKeep it safe.");
+    checkForMatch(type,item,loc,desc,phone);
+  }
+
+  function checkForMatch(type,item,loc,desc,phone){
+    let reports = JSON.parse(localStorage.getItem(REPORTS_KEY)||"[]");
+    if(type==="lost"){
+      let found = reports.find(r=>r.type==="found" && r.item.toLowerCase()===item.toLowerCase() && r.loc.toLowerCase()===loc.toLowerCase());
+      if(found){
+        showToast(`From Quaid-E-Millath College: Your ${item} has been found at ${loc}. Collect your ${item} at Computer Science Dept with verified ID. 📱 WhatsApp/message sent!`);
+      }
+    }
+    if(type==="found"){
+      let lost = reports.find(r=>r.type==="lost" && r.item.toLowerCase()===item.toLowerCase() && r.loc.toLowerCase()===loc.toLowerCase());
+      if(lost){
+        showToast(`From Quaid-E-Millath College: ${lost.reporter}, your ${item} has been found at ${loc}. Collect it at Computer Science Dept. 📱 WhatsApp/message sent!`);
+      }
+    }
+  }
+
+  // Verification ID prompt helper
+  function askVerification(id, cb) {
+    const input = prompt("Enter Verification ID to proceed:");
+    if (input && input.trim() === id) cb();
+    else alert("❌ Invalid Verification ID.");
+  }
+
+  function claimItem(id){
+    askVerification(id, function() {
+      let reports = JSON.parse(localStorage.getItem(REPORTS_KEY)||"[]");
+      let idx = reports.findIndex(r=>r.id===id);
+      if(idx>-1){
+        reports[idx].status = "claimed";
+        localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
+        renderReports();
+        showToast("🏅 Marked as handed over to owner!");
+      }
+    });
+  }
+
+  function markSearching(id){
+    askVerification(id, function() {
+      let reports = JSON.parse(localStorage.getItem(REPORTS_KEY)||"[]");
+      let idx = reports.findIndex(r=>r.id===id);
+      if(idx>-1){
+        reports[idx].status = "searching";
+        localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
+        renderReports();
+        showToast("🔍 Marked as searching for owner!");
+      }
+    });
+  }
+
+  function deleteReport(id, reporter){
+    askVerification(id, function() {
+      if(currentUser && currentUser.name === reporter){
+        let allReports = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
+        allReports = allReports.filter(x => x.id !== id);
+        localStorage.setItem(REPORTS_KEY, JSON.stringify(allReports));
+        renderReports();
+        showToast("Deleted!");
+      } else {
+        alert("❌ Only reporter can delete this report.");
+      }
+    });
+  }
+
+  function renderReports() {
+    let reports = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
+    // Filters
+    const search = document.getElementById("search").value.trim().toLowerCase();
+    const typeFilter = document.getElementById("typeFilter").value;
+    const sortFilter = document.getElementById("sortFilter").value;
+
+    if(typeFilter !== "all") reports = reports.filter(r => (r.status || r.type) === typeFilter);
+    if(search) {
+      reports = reports.filter(r =>
+        r.item.toLowerCase().includes(search) ||
+        r.desc.toLowerCase().includes(search) ||
+        r.loc.toLowerCase().includes(search) ||
+        r.reporter.toLowerCase().includes(search)
+      );
+    }
+    if(sortFilter === "newest") reports = reports.reverse();
+
+    const grid = document.getElementById("reportGrid");
+    grid.innerHTML = "";
+
+    reports.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "card";
+
+      // --- Highlight if matches
+      let matchedReport = null;
+      let reportsAll = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
+      if(r.type === "lost") {
+        matchedReport = reportsAll.find(x => x.type === "found" && x.item.toLowerCase() === r.item.toLowerCase() && x.loc.toLowerCase() === r.loc.toLowerCase());
+      } else if(r.type === "found") {
+        matchedReport = reportsAll.find(x => x.type === "lost" && x.item.toLowerCase() === r.item.toLowerCase() && x.loc.toLowerCase() === r.loc.toLowerCase());
+      }
+      if(matchedReport) div.classList.add("match");
+
+      // Status badge
+      let statusBadge = "";
+      if(r.status === "claimed") statusBadge = `<span class="status-badge claimed">Handed Over 🏅</span>`;
+      else if(r.status === "searching") statusBadge = `<span class="status-badge searching">Searching 🔍</span>`;
+      else if(r.type === "lost") statusBadge = `<span class="status-badge">Lost ❌</span>`;
+      else if(r.type === "found") statusBadge = `<span class="status-badge found">Found ✅</span>`;
+
+      div.innerHTML = `
+        <span class="id-tag">🆔 ${r.id}</span>
+        ${r.img ? `<img src="${r.img}">` : ""}
+        <div class="report-info">
+          ${statusBadge}
+          <strong style="font-family:Montserrat;font-size:1.1em;">${r.item}</strong><br>
+          📍 <span style="font-family:Montserrat;">${r.loc}</span><br>
+          📝 <span style="font-family:Montserrat;">${r.desc}</span><br>
+          👤 <span style="font-family:Montserrat;">${r.reporter}</span> (Verified ✅) 📞 ${r.phone || r.rphone}<br>
+          📅 ${new Date().toISOString().slice(0,10)}
+        </div>
+        <div class="actions"></div>
+      `;
+
+      // --- Action Buttons ---
+      const actionsDiv = div.querySelector('.actions');
+
+      // Handed Over Button
+      const handBtn = document.createElement("button");
+      handBtn.className = "btn handover";
+      handBtn.textContent = "🏅 Handed Over";
+      handBtn.onclick = ()=>claimItem(r.id);
+      actionsDiv.appendChild(handBtn);
+
+      // Searching Button
+      const searchBtn = document.createElement("button");
+      searchBtn.className = "btn searching";
+      searchBtn.textContent = "🔍 Searching for Owner";
+      searchBtn.onclick = ()=>markSearching(r.id);
+      actionsDiv.appendChild(searchBtn);
+
+      // WhatsApp Button
+      const waBtn = document.createElement("button");
+      waBtn.className = "btn primary";
+      waBtn.textContent = matchedReport ? "📱 WhatsApp (Item Match!)" : "📱 WhatsApp";
+      if(matchedReport) waBtn.classList.add("match");
+      waBtn.onclick = () => {
+        let msg = "";
+        let phoneNumber = "";
+
+        if(matchedReport) {
+          if(r.type === "lost") {
+            msg = `Hi ${r.reporter}, your "${r.item}" has been found at ${matchedReport.loc}.\nDetails: ${matchedReport.desc}\nContact: ${matchedReport.reporter} (${matchedReport.phone || matchedReport.rphone})`;
+            phoneNumber = r.phone || r.rphone;
+          } else {
+            msg = `Hi ${matchedReport.reporter}, your "${r.item}" was reported lost at ${matchedReport.loc}.\nDetails: ${matchedReport.desc}\nContact: ${r.reporter} (${r.phone || r.rphone})`;
+            phoneNumber = matchedReport.phone || matchedReport.rphone;
+          }
+        } else {
+          const presidentNumber = "9344485658";
+          msg = `Notice: Item "${r.item}" has been ${r.type==="lost"?"lost":"found"} at ${r.loc}.\nDetails: ${r.desc}\nReporter: ${r.reporter} (${r.phone || r.rphone})`;
+          phoneNumber = presidentNumber;
+        }
+
+        if(phoneNumber){
+          const waUrl = `https://wa.me/${phoneNumber.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`;
+          window.open(waUrl, "_blank");
+        } else {
+          alert("⚠️ Phone number missing for WhatsApp message.");
+        }
+      };
+      actionsDiv.appendChild(waBtn);
+
+      // Delete Button
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn";
+      delBtn.textContent = "🗑️ Delete";
+      delBtn.onclick = () => deleteReport(r.id, r.reporter);
+      actionsDiv.appendChild(delBtn);
+
+      grid.appendChild(div);
+    });
+  }
+
+  // Filter & re-render on controls
+  document.getElementById("search").addEventListener("input", renderReports);
+  document.getElementById("typeFilter").addEventListener("change", renderReports);
+  document.getElementById("sortFilter").addEventListener("change", renderReports);
+
+  window.onload = renderReports;
+</script>
+</body>
+</html>
